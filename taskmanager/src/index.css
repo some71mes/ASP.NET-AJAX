@@ -1,0 +1,138 @@
+/* ОБЩИЕ СТИЛИ */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background-color: #f3f4f6;
+  color: #222;
+}
+/* НАВИГАЦИЯ */
+.navbar {
+  background: #315fce;
+  color: white;
+  padding: 18px 15%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.navbar a {
+  color: white;
+  text-decoration: none;
+  margin-left: 25px;
+}
+.container {
+  max-width: 800px;
+  margin: 50px auto;
+  padding: 20px;
+}
+h1 {
+  margin-bottom: 25px;
+}
+
+/* ФОРМА */
+.task-form {
+  display: flex;
+  gap: 10px;
+}
+.task-form select {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+.search {
+  width: 100%;
+  margin-top: 20px;
+}
+.priority {
+  display: inline-block;
+  margin-left: 12px;
+  padding: 4px 6px;
+  border-radius: 5px;
+  font-size: 12px;
+}
+.priority.Низкий {
+  background: #d1fae5;
+  color: #047857;
+}
+.priority.Средний {
+  background: #fef3c7;
+  color: #92400e;
+}
+.priority.Высокий {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+input {
+  padding: 13px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+button {
+  padding: 10px 15px;
+  border: none;
+  border-radius: 6px;
+  background: #315fce;
+  color: white;
+  cursor: pointer;
+}
+button:hover {
+  opacity: 0.85;
+}
+.filters {
+  display: flex;
+  gap: 10px;
+  margin: 25px 0;
+}
+.task-list {
+  display: grid;
+  gap: 10px;
+}
+.task-item {
+  background: white;
+  padding: 15px;
+  border-radius: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.task-item button {
+  margin-left: 5px;
+}
+.completed {
+  text-decoration: line-through;
+  color: #888;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+.stats div {
+  background: white;
+  padding: 25px;
+  border-radius: 8px;
+  text-align: center;
+}
+.stats h2 {
+  font-size: 32px;
+  color: #315fce;
+}
+
+/* УБРАТЬ ВЕРТИКАЛЬНЫЙ СКРОЛЛ */
+/* Chrome, Safari, Edge, Opera */
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}
+
+/* Firefox и старый Edge */
+html,
+body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
