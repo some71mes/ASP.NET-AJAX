@@ -7,9 +7,10 @@ function Navbar() {
             <div>
                 <Link to="/">Главная</Link>
                 <Link to="/stats">Статистика</Link>
+                <Link to="/favorites">Избранное</Link>
             </div>
         </nav>
-    )
+    );
 }
 
 export default Navbar;

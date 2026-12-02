@@ -136,3 +136,32 @@ body {
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
+
+/* Кнопка избранного */
+.favorite-button {
+  background: none;
+  border: 1px solid #ccc;
+  color: #888;
+  font-size: 18px;
+  padding: 4px 8px;
+  margin-left: 5px;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: all 0.2s;
+}
+
+.favorite-button:hover {
+  background: #f0f0f0;
+}
+
+.favorite-button.active {
+  color: #f59e0b;
+  border-color: #f59e0b;
+}
+
+/* Страница избранного (при необходимости) */
+.container h1 {
+  margin-bottom: 25px;
+}
+
+/* Остальные стили остаются без изменений */
