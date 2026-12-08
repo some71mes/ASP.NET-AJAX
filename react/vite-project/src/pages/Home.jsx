@@ -5,19 +5,19 @@ function Home() {
     // const posts = [
     //     {
     //         id: 1,
-    //         author: 'Andrey',
+    //         author: 'Viktor',
     //         title: 'Study React for frontend',
     //         text: "какой-то осмысленный текст"
     //     },
     //     {
     //         id: 2,
-    //         author: 'Andrey',
+    //         author: 'Alex',
     //         title: 'Backend developers',
     //         text: "какой-то осмысленный текст"
     //     },
     //     {
     //         id: 3,
-    //         author: 'Andrey',
+    //         author: 'Michael',
     //         title: 'Design system',
     //         text: "какой-то осмысленный текст"
     //     },

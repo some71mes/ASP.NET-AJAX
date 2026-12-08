@@ -14,7 +14,7 @@ function Profile() {
     //     return [
     //         {
     //             id: 1,
-    //             author: 'Andrey',
+    //             author: 'Viktor',
     //             title: 'Study React for frontend',
     //             text: "какой-то осмысленный текст"
     //         },

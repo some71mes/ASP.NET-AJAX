@@ -7,7 +7,7 @@ function ProfileCard() {
     // const [posts, setPosts] = useState([
     //     {
     //         id: 1,
-    //         author: 'andrey',
+    //         author: 'Viktor',
     //         title: 'Study React for frontend',
     //         text: "какой-то осмысленный текст"
     //     },
@@ -35,7 +35,7 @@ function ProfileCard() {
     //         id: Date.now(),
     //         title: title,
     //         text: text,
-    //         author: "andrey"
+    //         author: "Viktor"
     //     }
 
     //     setPosts([...posts, newPost]);
@@ -64,11 +64,11 @@ function ProfileCard() {
                 </div>
                 <div className="profile-info">
                     <h2>{userName}</h2>
-                    <p>@andrewmyname</p>
+                    <p>@nickname</p>
                 </div>
             </div>
             <p className="profile-description">
-                developer
+                Frontend developer on React ✔
             </p>
 
             {/* <div className="profile-avatar">
