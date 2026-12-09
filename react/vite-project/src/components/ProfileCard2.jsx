@@ -7,19 +7,19 @@ function ProfileCard() {
             id: 1,
             title: "Моё первое React-приложение 🚀",
             text: "Сегодня я изучаю React, компоненты и useState.",
-            author: "Виктор"
+            author: "Andrey Matosian"
         },
         {
             id: 2,
             title: "Изучаем props",
             text: "Props позволяют передавать данные между компонентами.",
-            author: "Алексей"
+            author: "Andrey Matosian"
         },
         {
             id: 3,
             title: "React становится интереснее",
             text: "Постепенно собираем настоящее приложение.",
-            author: "Мария"
+            author: "Andrey Matosian"
         }
     ]);
 
@@ -33,7 +33,7 @@ function ProfileCard() {
             id: Date.now(),
             title: title,
             text: text,
-            author: "Виктор"
+            author: "Andrey Matosian"
         };
 
         setPosts([...posts, newPost]);
@@ -46,11 +46,11 @@ function ProfileCard() {
         <section className="profile-card">
 
             <div className="profile">
-                <div className="avatar">V</div>
+                <div className="avatar-placeholder">A</div>
 
                 <div className="profile-info">
-                    <h2>Виктор</h2>
-                    <p>@victor_react</p>
+                    <h2>Andrey Matosian</h2>
+                    <p>@andrey_matosian</p>
                 </div>
             </div>
 

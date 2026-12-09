@@ -8,3 +8,6 @@ obj/
 *.db-shm
 *.db-wal
 *.db-journal
+# User-uploaded profile photos
+wwwroot/uploads/avatars/*
+!wwwroot/uploads/avatars/.gitkeep

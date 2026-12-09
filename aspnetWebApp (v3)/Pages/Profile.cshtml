@@ -1,0 +1,159 @@
+@page
+@model ProfileModel
+@{
+    ViewData["Title"] = "Мой профиль";
+    var displayName = string.IsNullOrWhiteSpace(Model.CurrentUser.DisplayName)
+        ? Model.CurrentUser.Email?.Split('@')[0] ?? "Пользователь"
+        : Model.CurrentUser.DisplayName;
+    var initials = string.Join("", displayName.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+        .Take(2).Select(part => part[..1].ToUpperInvariant()));
+    if (string.IsNullOrWhiteSpace(initials)) initials = "П";
+}
+
+<div class="profile-page">
+    <div class="profile-heading">
+        <div>
+            <p class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</p>
+            <h1>Мой профиль</h1>
+            <p class="muted-copy">Управляй личными данными и настройками аккаунта.</p>
+        </div>
+        <a class="button button-outline" asp-page="/Resumes">К каталогу резюме</a>
+    </div>
+
+    @if (TempData["ProfileSuccess"] is string profileSuccess)
+    {
+        <div class="notice notice-success">@profileSuccess</div>
+    }
+    @if (TempData["PasswordSuccess"] is string passwordSuccess)
+    {
+        <div class="notice notice-success">@passwordSuccess</div>
+    }
+
+    <section class="profile-overview">
+        <div class="profile-identity">
+            <div class="profile-avatar profile-avatar-large">
+                @if (!string.IsNullOrWhiteSpace(Model.CurrentUser.AvatarPath))
+                {
+                    <img src="@Model.CurrentUser.AvatarPath" alt="Аватар пользователя" />
+                }
+                else
+                {
+                    <span>@initials</span>
+                }
+            </div>
+            <div>
+                <h2>@displayName</h2>
+                <p>@Model.CurrentUser.Email</p>
+                <span class="profile-member-since">
+                    <span class="status-dot"></span> Участник AndRey
+                </span>
+            </div>
+        </div>
+        <div class="profile-stat">
+            <span class="profile-stat-icon">↗</span>
+            <strong>@Model.ResumeCount</strong>
+            <span>Создано резюме</span>
+        </div>
+        <div class="profile-stat">
+            <span class="profile-stat-icon">◷</span>
+            <strong>@Model.CurrentUser.RegisteredAt.ToLocalTime().ToString("dd.MM.yyyy")</strong>
+            <span>Дата регистрации</span>
+        </div>
+    </section>
+
+    <div class="profile-grid">
+        <section class="profile-panel">
+            <div class="panel-heading">
+                <div>
+                    <p class="eyebrow">ПЕРСОНАЛЬНЫЕ ДАННЫЕ</p>
+                    <h2>Информация профиля</h2>
+                </div>
+                <span class="panel-icon">✎</span>
+            </div>
+            <p class="panel-description">Для сохранения любых изменений необходимо подтвердить текущий пароль.</p>
+
+            <form method="post" enctype="multipart/form-data" asp-page-handler="UpdateProfile" class="profile-form">
+                <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+                <div class="avatar-editor">
+                    <div class="profile-avatar">
+                        @if (!string.IsNullOrWhiteSpace(Model.CurrentUser.AvatarPath))
+                        {
+                            <img src="@Model.CurrentUser.AvatarPath" alt="Текущий аватар" />
+                        }
+                        else
+                        {
+                            <span>@initials</span>
+                        }
+                    </div>
+                    <div class="avatar-controls">
+                        <label for="avatar-upload" class="button button-light">Загрузить фото</label>
+                        <input id="avatar-upload" asp-for="Profile.Avatar" type="file" accept="image/png,image/jpeg,image/webp" />
+                        <small>JPG, PNG или WEBP · до 2 МБ</small>
+                        @if (!string.IsNullOrWhiteSpace(Model.CurrentUser.AvatarPath))
+                        {
+                            <label class="remove-avatar"><input asp-for="Profile.RemoveAvatar" /> Удалить фотографию</label>
+                        }
+                        <span asp-validation-for="Profile.Avatar" class="field-error"></span>
+                    </div>
+                </div>
+
+                <div class="profile-fields">
+                    <div class="field">
+                        <label asp-for="Profile.DisplayName">Имя</label>
+                        <input asp-for="Profile.DisplayName" placeholder="Как к тебе обращаться" />
+                        <span asp-validation-for="Profile.DisplayName" class="field-error"></span>
+                    </div>
+                    <div class="field">
+                        <label asp-for="Profile.Email">Электронная почта</label>
+                        <input asp-for="Profile.Email" type="email" placeholder="name@example.com" />
+                        <span asp-validation-for="Profile.Email" class="field-error"></span>
+                    </div>
+                    <div class="field field-full">
+                        <label asp-for="Profile.CurrentPassword">Текущий пароль для подтверждения</label>
+                        <input asp-for="Profile.CurrentPassword" type="password" autocomplete="current-password" placeholder="Введи текущий пароль" />
+                        <span asp-validation-for="Profile.CurrentPassword" class="field-error"></span>
+                    </div>
+                </div>
+
+                <button class="button button-primary" type="submit">Сохранить изменения <span>→</span></button>
+            </form>
+        </section>
+
+        <section class="profile-panel password-panel">
+            <div class="panel-heading">
+                <div>
+                    <p class="eyebrow">БЕЗОПАСНОСТЬ</p>
+                    <h2>Смена пароля</h2>
+                </div>
+                <span class="panel-icon">⌑</span>
+            </div>
+            <p class="panel-description">Придумай надёжный пароль и подтверди его повторным вводом.</p>
+
+            <form method="post" asp-page-handler="ChangePassword" class="profile-form">
+                <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+                <div class="field">
+                    <label asp-for="Password.CurrentPassword">Старый пароль</label>
+                    <input asp-for="Password.CurrentPassword" type="password" autocomplete="current-password" placeholder="Текущий пароль" />
+                    <span asp-validation-for="Password.CurrentPassword" class="field-error"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="Password.NewPassword">Новый пароль</label>
+                    <input asp-for="Password.NewPassword" type="password" autocomplete="new-password" placeholder="Минимум 6 символов" />
+                    <span asp-validation-for="Password.NewPassword" class="field-error"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="Password.ConfirmNewPassword">Повтори новый пароль</label>
+                    <input asp-for="Password.ConfirmNewPassword" type="password" autocomplete="new-password" placeholder="Повтори новый пароль" />
+                    <span asp-validation-for="Password.ConfirmNewPassword" class="field-error"></span>
+                </div>
+                <div class="password-hint"><span>ⓘ</span> Пароль должен содержать минимум 6 символов и хотя бы одну цифру.</div>
+                <button class="button button-dark" type="submit">Изменить пароль <span>→</span></button>
+            </form>
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

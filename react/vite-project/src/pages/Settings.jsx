@@ -6,7 +6,7 @@ function Settings() {
     const [error, setError] = useState("");
     const fileInputRef = useRef();
 
-    function handleAvatarChange() {
+    function handleAvatarChange(event) {
         const file = event.target.files[0];
         if (!file) {
             return;
@@ -17,7 +17,7 @@ function Settings() {
             return;
         }
         if (file.size > 1024 * 1024) {
-            setError("Размер изображения не должен превышать размер 1мб");
+            setError("Размер изображения не должен превышать 1 МБ");
             event.target.value = "";
             return;
         }
@@ -27,7 +27,7 @@ function Settings() {
             setError("");
         }
         reader.onerror = () => {
-            setError("Не удалось прочитать изобржение");
+            setError("Не удалось прочитать изображение");
         }
         reader.readAsDataURL(file);
     }
@@ -43,13 +43,11 @@ function Settings() {
     return (
         <section className="page">
             <h1>Настройки</h1>
-            <p>Потом добавим здесь настройки 🙌</p>
+            <p>Управление личной информацией и фотографией профиля.</p>
             <label>
                 Имя пользователя:
-                <input type="text" value={userName} 
-                onChange={(event) =>
-                    setUserName(event.target.value)
-                }/>
+                <input type="text" value={userName}
+                    onChange={(event) => setUserName(event.target.value)} />
             </label>
             <p>Текущее имя: {userName}</p>
 
@@ -58,17 +56,17 @@ function Settings() {
                     <img src={avatar} alt="avatar" className="avatar-preview" />
                 ) : (
                     <div className="avatar-placeholder">
-                        {userName.charAt(0).toUpperCase() || "?"}
+                        {userName.charAt(0).toUpperCase() || "A"}
                     </div>
                 )}
                 <div className="avatar-controls">
                     <h3>Фотография профиля</h3>
                     <input ref={fileInputRef} type="file" accept="image/*" onChange={handleAvatarChange} />
-                    <p>Изображение до 1мб</p>
-                    {avatar && (<button type="button" onClick={removeAvatar}>Удалить фото</button>)}
+                    <p>Изображение до 1 МБ</p>
+                    {error && <p className="form-error">{error}</p>}
+                    {avatar && (<button className="secondary-button" type="button" onClick={removeAvatar}>Удалить фото</button>)}
                 </div>
             </div>
-
         </section>
     );
 }

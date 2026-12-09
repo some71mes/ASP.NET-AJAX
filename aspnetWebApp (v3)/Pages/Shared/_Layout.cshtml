@@ -1,39 +1,70 @@
-﻿<!DOCTYPE html>
-<html lang="en">
-
+@using aspnetWebApp.Models
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<ApplicationUser> UserManager
+<!DOCTYPE html>
+<html lang="ru">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - aspnetWebApp</title>
-    <script type="importmap"></script>
-    @* <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" /> *@
+    <title>@ViewData["Title"] - AndRey</title>
+    <meta name="theme-color" content="#ecffe0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Titillium+Web:wght@600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    @* <link rel="stylesheet" href="~/aspnetWebApp.styles.css" asp-append-version="true" /> *@
-    @* <link rel="stylesheet" href="~/css/site.css"> *@
 </head>
-
 <body>
+    @{
+        ApplicationUser? currentUser = null;
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            currentUser = await UserManager.GetUserAsync(User);
+        }
+        var headerName = currentUser?.DisplayName;
+        if (string.IsNullOrWhiteSpace(headerName))
+            headerName = currentUser?.Email?.Split('@')[0] ?? "Пользователь";
+        var headerInitials = string.Join("", headerName.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Take(2).Select(part => part[..1].ToUpperInvariant()));
+        if (string.IsNullOrWhiteSpace(headerInitials)) headerInitials = "П";
+    }
+
     <header class="site-header">
         <div class="header-container">
-            <a class="site-logo" asp-page="/Index">
-                College<span>Job</span>
+            <a class="site-logo" asp-page="/Index" aria-label="AndRey — главная">
+                And<span>Rey</span><i></i>
             </a>
             <nav class="site-nav">
                 <a asp-page="/Index">Главная</a>
                 <a asp-page="/Resumes">Каталог резюме</a>
                 <a asp-page="/CreateResume">Создать резюме</a>
                 <a asp-page="/About">О проекте</a>
-                
+            </nav>
+            <div class="header-account">
                 @if (User.Identity?.IsAuthenticated == true)
                 {
-                    <a class="nav-link btn btn-link" asp-page="/Account/Logout">Выйти</a>
+                    <a class="account-link" asp-page="/Profile" title="Мой профиль">
+                        <span class="header-avatar">
+                            @if (!string.IsNullOrWhiteSpace(currentUser?.AvatarPath))
+                            {
+                                <img src="@currentUser.AvatarPath" alt="" />
+                            }
+                            else
+                            {
+                                @headerInitials
+                            }
+                        </span>
+                        <span class="account-name">@headerName</span>
+                    </a>
+                    <form method="post" asp-page="/Account/Logout" class="logout-form">
+                        <button type="submit" class="logout-link">Выйти</button>
+                    </form>
                 }
                 else
                 {
-                    <a class="nav-link" asp-page="/Account/Login">Войти</a>
-                    <a class="nav-link" asp-page="/Account/Register">Регистрация</a>
+                    <a class="login-link" asp-page="/Account/Login">Войти</a>
+                    <a class="button button-dark button-nav" asp-page="/Account/Register">Регистрация</a>
                 }
-            </nav>
+            </div>
         </div>
     </header>
 
@@ -43,21 +74,15 @@
 
     <footer class="site-footer">
         <div class="footer-container">
-            <a class="footer-logo" asp-page="/Index">
-                College<span>Job</span>
-            </a>
+            <a class="footer-logo" asp-page="/Index">And<span>Rey</span><i></i></a>
             <p>Платформа для старта профессиональной карьеры</p>
-            <span class="footer-copy">
-                ⓒ @DateTime.Now.Year CollegeJob
-            </span>
+            <span class="footer-copy">© @DateTime.Now.Year AndRey</span>
         </div>
     </footer>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
-
     @await RenderSectionAsync("Scripts", required: false)
 </body>
-
 </html>

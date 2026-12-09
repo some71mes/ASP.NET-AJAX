@@ -1,9 +1,9 @@
 import { createContext, useContext, useState, useEffect } from "react";
 
-const UserContext = createContext();
+const UserContext = createContext(null);
 
 export function UserProvider({children}) {
-    const [userName, setUserName] = useState('Viktor');
+    const [userName, setUserName] = useState('Andrey Matosian');
     const [avatar, setAvatar] = useState(() => {
         return localStorage.getItem("avatar") || "";
     });
@@ -36,4 +36,3 @@ export function useUser() {
 
     return context;
 }
-

@@ -2,33 +2,14 @@ import Post from "../components/Post";
 import { usePosts } from "../context/PostsContext";
 
 function Home() {
-    // const posts = [
-    //     {
-    //         id: 1,
-    //         author: 'Viktor',
-    //         title: 'Study React for frontend',
-    //         text: "какой-то осмысленный текст"
-    //     },
-    //     {
-    //         id: 2,
-    //         author: 'Alex',
-    //         title: 'Backend developers',
-    //         text: "какой-то осмысленный текст"
-    //     },
-    //     {
-    //         id: 3,
-    //         author: 'Michael',
-    //         title: 'Design system',
-    //         text: "какой-то осмысленный текст"
-    //     },
-    // ]
-
     const { posts } = usePosts();
+
     return (
         <section>
-            <h1>Главная страница</h1>
+            <h1>Главная</h1>
+            <p className="page-description">Последние публикации сообщества</p>
             <div className="feed">
-                <h2>Лента</h2>
+                <h2>Лента публикаций</h2>
                 {posts.length > 0 ? (
                     posts.map((post) => (
                         <Post
@@ -36,11 +17,13 @@ function Home() {
                             id={post.id}
                             author={post.author}
                             title={post.title}
-                            text={post.text} />
+                            text={post.text}
+                            createdAt={post.createdAt}
+                            comments={post.comments} />
                     ))
                 )
                     : (
-                        <p>Пока нет публикаций</p>
+                        <p className="empty-message">Пока нет публикаций</p>
                     )
                 }
             </div>

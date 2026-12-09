@@ -1,21 +1,28 @@
 @page
 @model aspnetWebApp.Pages.Account.LoginModel
-
-<div class="auth-container">
-    <h1>Вход в аккаунт</h1>
-    <form method="post" class="auth-form">
-        <div>
-            <label asp-for="Input.Email">Email</label>
-            <input asp-for="Input.Email" type="email">
-            <span asp-validation-for="Input.Email"></span>
-        </div>
-        <div>
-            <label asp-for="Input.Password">Пароль</label>
-            <input asp-for="Input.Password" type="password">
-            <span asp-validation-for="Input.Password"></span>
-        </div>
-        <button type="submit">Войти</button>
-    </form>
-
-    <div asp-validation-summary="All"></div>
+@{
+    ViewData["Title"] = "Вход";
+}
+<div class="auth-page">
+    <section class="auth-container">
+        <p class="eyebrow">С РАДОСТЬЮ СНОВА ВИДИМСЯ</p>
+        <h1>Вход в аккаунт</h1>
+        <p class="auth-subtitle">Продолжай создавать возможности для своей карьеры.</p>
+        <form method="post" class="auth-form">
+            <div asp-validation-summary="All" class="validation-summary"></div>
+            <div class="field">
+                <label asp-for="Input.Email">Электронная почта</label>
+                <input asp-for="Input.Email" type="email" placeholder="name@example.com" autocomplete="email" />
+                <span asp-validation-for="Input.Email" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Input.Password">Пароль</label>
+                <input asp-for="Input.Password" type="password" placeholder="Твой пароль" autocomplete="current-password" />
+                <span asp-validation-for="Input.Password" class="field-error"></span>
+            </div>
+            <button type="submit" class="button button-dark button-full">Войти <span>→</span></button>
+        </form>
+        <p class="auth-switch">Ещё нет аккаунта? <a asp-page="/Account/Register">Зарегистрироваться</a></p>
+    </section>
 </div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

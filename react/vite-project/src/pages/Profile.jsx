@@ -14,7 +14,7 @@ function Profile() {
     //     return [
     //         {
     //             id: 1,
-    //             author: 'Viktor',
+    //             author: 'Andrey Matosian',
     //             title: 'Study React for frontend',
     //             text: "какой-то осмысленный текст"
     //         },
@@ -43,7 +43,9 @@ function Profile() {
             id: Date.now(),
             title: title,
             text: text,
-            author: userName
+            author: userName,
+            createdAt: Date.now(),
+            comments: []
         }
 
         setPosts([...posts, newPost]);
@@ -65,6 +67,7 @@ function Profile() {
     return (
         <section>
             <h1>Мой профиль</h1>
+            <p className="page-description">Профиль и ваши публикации</p>
             <ProfileCard />
             <div className="feed">
                 <h2>Мои публикации</h2>
@@ -93,7 +96,7 @@ function Profile() {
                         Опубликовать
                     </button>
                 </form>
-                <button onClick={clearPosts}>Удалить все посты</button>
+                <button className="clear-posts-button" type="button" onClick={clearPosts}>Удалить все посты</button>
 
                 {posts.length > 0 ? (
                     posts.map((post) => (
@@ -103,6 +106,8 @@ function Profile() {
                             author={post.author}
                             title={post.title}
                             text={post.text}
+                            createdAt={post.createdAt}
+                            comments={post.comments}
                             onDelete={deletePost} />
                     ))
                 ) : (
