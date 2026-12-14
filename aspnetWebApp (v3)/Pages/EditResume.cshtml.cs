@@ -1,10 +1,12 @@
+using aspnetWebApp.Data;
+using aspnetWebApp.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
-using aspnetWebApp.Models;
-using aspnetWebApp.Data;
 using System.Security.Claims;
+using System.Globalization;
+using System.ComponentModel.DataAnnotations;
 
 namespace aspnetWebApp.Pages;
 
@@ -12,27 +14,41 @@ namespace aspnetWebApp.Pages;
 public class EditResumeModel : PageModel
 {
     private readonly ApplicationDbContext _context;
-    public EditResumeModel(ApplicationDbContext context)
+    private readonly ILogger<EditResumeModel> _logger;
+
+    public EditResumeModel(ApplicationDbContext context, ILogger<EditResumeModel> logger)
     {
         _context = context;
+        _logger = logger;
     }
+
     [BindProperty]
-    public Student Resume { get; set; } = new();
+    public ResumeInput Input { get; set; } = new();
+
+    public int Id { get; private set; }
+
     [BindProperty]
+    [StringLength(1000, ErrorMessage = "Список технологий не должен превышать 1000 символов.")]
     public string TechnologiesText { get; set; } = "";
 
     public async Task<IActionResult> OnGetAsync(int id)
     {
+        Id = id;
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrWhiteSpace(userId))
+            return Challenge();
+
+        var currentEmail = User.FindFirstValue(ClaimTypes.Email) ?? User.Identity?.Name;
         var student = await _context.Students
-            .FirstOrDefaultAsync(s => s.Id == id && s.UserId == userId);
-        if (student == null)
-        {
+            .AsNoTracking()
+            .Include(item => item.User)
+            .FirstOrDefaultAsync(item => item.Id == id);
+
+        if (student == null || !ResumeOwnership.CanManage(student, userId, currentEmail))
             return NotFound();
-        }
-        Resume = new Student
+
+        Input = new ResumeInput
         {
-            Id = student.Id,
             Name = student.Name,
             Phone = student.Phone,
             Email = student.Email,
@@ -41,78 +57,60 @@ public class EditResumeModel : PageModel
             BirthDate = student.BirthDate,
             Technologies = student.Technologies.ToArray()
         };
-        TechnologiesText = string.Join("", student.Technologies);
+        TechnologiesText = string.Join(", ", student.Technologies);
         return Page();
     }
-    public async Task<IActionResult> OnPostAsync()
+
+    public async Task<IActionResult> OnPostAsync(int id)
     {
+        Id = id;
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrWhiteSpace(userId))
+            return Challenge();
+
+        // Normal access is based on creator ID. Legacy ownership can be recovered
+        // only when the current account email exactly matches the resume contact email.
+        var currentEmail = User.FindFirstValue(ClaimTypes.Email) ?? User.Identity?.Name;
         var student = await _context.Students
-            .FirstOrDefaultAsync(s => s.Id == Resume.Id && s.UserId == userId);
-        if (student == null)
-        {
+            .Include(item => item.User)
+            .FirstOrDefaultAsync(item => item.Id == id);
+
+        if (student == null || !ResumeOwnership.CanManage(student, userId, currentEmail))
             return NotFound();
-        }
-        student.Name = Resume.Name;
-        student.Phone = Resume.Phone;
-        student.Email = Resume.Email;
-        student.Speciality = Resume.Speciality;
-        student.Course = Resume.Course;
-        student.BirthDate = Resume.BirthDate;
-        student.Technologies = TechnologiesText
-            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
-            .Select(technology => technology.Trim())
-            .Where(technology => technology.Length > 0)
+
+        if (ModelState.IsValid && !DateOnly.TryParseExact(Input.BirthDate, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
+            ModelState.AddModelError("Input.BirthDate", "Укажите существующую дату в календаре.");
+
+        if (!ModelState.IsValid)
+            return Page();
+
+        // Claim a legacy mismatched row after the matching account saves an edit.
+        student.UserId = userId;
+        student.Name = Input.Name.Trim();
+        student.Phone = Input.Phone.Trim();
+        student.Email = Input.Email.Trim();
+        student.Speciality = Input.Speciality.Trim();
+        student.Course = Input.Course.Trim();
+        student.BirthDate = Input.BirthDate.Trim();
+        student.Technologies = (TechnologiesText ?? "")
+            .Split(new[] { ',', ';', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Where(value => value.Length > 0 && value.Length <= 80)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Take(40)
             .ToArray();
-        await _context.SaveChangesAsync();
+
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException exception)
+        {
+            _logger.LogError(exception, "Не удалось обновить резюме {ResumeId} пользователя {UserId}.", id, userId);
+            ModelState.AddModelError(string.Empty, "Не удалось сохранить изменения. Попробуйте ещё раз.");
+            return Page();
+        }
+
+        TempData["ResumeUpdated"] = "Изменения резюме сохранены.";
         return RedirectToPage("/Resume", new { id = student.Id });
     }
 }
-
-    // public IActionResult OnGet(int id)
-    // {
-    //    var student = CreateResumeModel.Students
-    //    .FirstOrDefault(s => s.Id == id);
-       
-    //    if (student == null) {
-    //     return NotFound();
-    //    }
-
-    //    Resume = new Student
-    //    {
-    //     Id = student.Id,
-    //     Name = student.Name,
-    //     Phone = student.Phone,
-    //     Email = student.Email,
-    //     Speciality = student.Speciality,
-    //     Course = student.Course,
-    //     BirthDate = student.BirthDate,
-    //     Technologies = student.Technologies.ToArray()
-    //    };
-    //    TechnologiesText = string.Join(" ", student.Technologies);
-    //    return Page();
-    // }
-
-    // public IActionResult OnPost()
-    // {
-    //     var student = CreateResumeModel.Students
-    //     .FirstOrDefault(s => s.Id == Resume.Id);
-    //     if (student == null) {
-    //         return NotFound();
-    //     }
-
-    //     student.Name = Resume.Name;
-    //     student.Phone = Resume.Phone;
-    //     student.Email = Resume.Email;
-    //     student.Speciality = Resume.Speciality;
-    //     student.Course = Resume.Course;
-    //     student.BirthDate = Resume.BirthDate;
-    //     // student.Technologies = Resume.Technologies ?? Array.Empty<string>();
-    //     student.Technologies = TechnologiesText
-    //     .Split(' ', StringSplitOptions.RemoveEmptyEntries)
-    //     .Select(technology => technology.Trim())
-    //     .Where(technology => technology.Length > 0)
-    //     .ToArray();
-
-    //     return RedirectToPage("/Resume", new { id = student.Id});
-    // }

@@ -1,10 +1,11 @@
+using aspnetWebApp.Data;
+using aspnetWebApp.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
-using aspnetWebApp.Models;
-using aspnetWebApp.Data;
 using System.Security.Claims;
+using System.Globalization;
 
 namespace aspnetWebApp.Pages;
 
@@ -12,26 +13,17 @@ namespace aspnetWebApp.Pages;
 public class CreateResumeModel : PageModel
 {
     private readonly ApplicationDbContext _context;
-    public CreateResumeModel(ApplicationDbContext context)
+    private readonly ILogger<CreateResumeModel> _logger;
+
+    public CreateResumeModel(ApplicationDbContext context, ILogger<CreateResumeModel> logger)
     {
         _context = context;
+        _logger = logger;
     }
+
     [BindProperty]
-    public required string Name { get; set; }
-    [BindProperty]
-    public required string Phone { get; set; }
-    [BindProperty]
-    public required string Email { get; set; }
-    [BindProperty]
-    public required string Speciality { get; set; }
-    [BindProperty]
-    public required string Course { get; set; }
-    [BindProperty]
-    public required string BirthDate { get; set; }
-    [BindProperty]
-    public string[] Technologies { get; set; } = Array.Empty<string>();
-    // public static List<Student> Students { get; set; } = new();
-    public required string Message { get; set; }
+    public ResumeInput Input { get; set; } = new();
+
     public void OnGet()
     {
     }
@@ -39,85 +31,50 @@ public class CreateResumeModel : PageModel
     public async Task<IActionResult> OnPostAsync()
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrWhiteSpace(userId))
+            return Challenge();
+
+        if (ModelState.IsValid && !DateOnly.TryParseExact(Input.BirthDate, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
+            ModelState.AddModelError("Input.BirthDate", "Укажите существующую дату в календаре.");
+
+        if (!ModelState.IsValid)
+            return Page();
+
+        var allowedTechnologies = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "HTML/CSS", "JavaScript", "C#", "Python"
+        };
+
         var student = new Student
         {
-            Name = Name,
-            Phone = Phone,
-            Email = Email,
-            Speciality = Speciality,
-            Course = Course,
-            BirthDate = BirthDate,
-            Technologies = Technologies,
-            UserId = userId!
+            Name = Input.Name.Trim(),
+            Phone = Input.Phone.Trim(),
+            Email = Input.Email.Trim(),
+            Speciality = Input.Speciality.Trim(),
+            Course = Input.Course.Trim(),
+            BirthDate = Input.BirthDate.Trim(),
+            Technologies = (Input.Technologies ?? Array.Empty<string>())
+                .Where(value => !string.IsNullOrWhiteSpace(value) && allowedTechnologies.Contains(value.Trim()))
+                .Select(value => value.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToArray(),
+            // Ownership is always assigned on the server, never taken from the form.
+            UserId = userId
         };
+
         _context.Students.Add(student);
-        await _context.SaveChangesAsync();
-        return new JsonResult(student);
-    }
-    public async Task<IActionResult> OnGetStudentsAsync()
-    {
-        var students = await _context.Students.AsNoTracking().ToListAsync();
-        return new JsonResult(students);
-    }
-    public async Task<IActionResult> OnPostDeleteAsync(int id)
-    {
-        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        var student = await _context.Students
-        .FirstOrDefaultAsync(x => x.Id == id && x.UserId == userId);
-        if (student == null)
+        try
         {
-            return new JsonResult(new
-            {
-                success = false,
-                message = "Студент не найден или нет прав на удаление"
-            });
+            await _context.SaveChangesAsync();
         }
-        _context.Students.Remove(student);
-        await _context.SaveChangesAsync();
-        return new JsonResult(new
+        catch (DbUpdateException exception)
         {
-            success = true
-        });
+            _logger.LogError(exception, "Не удалось сохранить резюме пользователя {UserId}.", userId);
+            ModelState.AddModelError(string.Empty, "Не удалось сохранить резюме. Проверьте данные и попробуйте ещё раз.");
+            return Page();
+        }
+
+        TempData["ResumeCreated"] = "Резюме успешно создано.";
+        return RedirectToPage("/Resume", new { id = student.Id });
     }
 }
-
-//     public IActionResult OnPost() {
-
-//         string technologies = Technologies.Length > 0
-//             ? string.Join(", ", Technologies)
-//             : "Не выбраны";
-
-//         var student = new Student
-//         {
-//             Id = Students.Any() ? Students.Max(x => x.Id) + 1 : 1,
-//             Name = Name,
-//             Phone = Phone,
-//             Email = Email,
-//             Speciality = Speciality,
-//             Course = Course,
-//             BirthDate = BirthDate,
-//             Technologies = Technologies
-//         };
-
-//         Students.Add(student);
-
-//         return new JsonResult(student);
-//     }
-
-//     public IActionResult OnGetStudents() {
-//         return new JsonResult(Students);
-//     }
-
-//     public IActionResult OnPostDelete(int id) {
-//         var student = Students.FirstOrDefault(x => x.Id == id);
-//         if (student == null) {
-//             return new JsonResult(new{
-//                 success = false,
-//                 message = "Студент не найден"
-//             });
-//         }
-//         Students.Remove(student);
-//         return new JsonResult(new{
-//             success = true
-//         });
-//     }

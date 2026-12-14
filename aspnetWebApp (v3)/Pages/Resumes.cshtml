@@ -1,28 +1,32 @@
 @page
 @model ResumesModel
+@{
+    ViewData["Title"] = "Каталог резюме";
+}
 
 <div class="resumes-page">
     <div class="resumes-heading">
         <div>
-            <p class="home-label">
-                ANDREY
-            </p>
+            <p class="home-label">ANDREY</p>
             <h1>Каталог резюме</h1>
-            <p>Знакомься со специалистами
-                и их навыками
-            </p>
+            <p>Знакомься со специалистами и их навыками</p>
         </div>
-
-        <a class="home-button" asp-page="/CreateResume">
-            Создать резюме
-        </a>
+        <a class="home-button" asp-page="/CreateResume">Создать резюме</a>
     </div>
+
+    @if (TempData["ResumeDeleted"] is string deletedMessage)
+    {
+        <div class="notice notice-success">@deletedMessage</div>
+    }
+    @if (TempData["ResumeActionError"] is string actionError)
+    {
+        <div class="notice notice-error">@actionError</div>
+    }
 
     <form method="get" class="resume-search-form">
         <div class="search-field">
             <label for="search">Имя кандидата</label>
-            <input type="text" id="search" name="search" 
-            value="@Model.Search" placeholder="Иван" class="border-0"/>
+            <input type="text" id="search" name="search" value="@Model.Search" placeholder="Иван" />
         </div>
         <div class="search-field">
             <label for="specialityFilter">Специальность</label>
@@ -30,10 +34,15 @@
                 <option value="">Все специальности</option>
                 @foreach (var speciality in Model.Specialities)
                 {
-                      <option value="@speciality"
-                       selected="@(Model.SpecialityFilter == speciality)">
-                       @speciality</option>
+                    if (Model.SpecialityFilter == speciality)
+                    {
+                        <option value="@speciality" selected>@speciality</option>
                     }
+                    else
+                    {
+                        <option value="@speciality">@speciality</option>
+                    }
+                }
             </select>
         </div>
         <div class="search-actions">
@@ -42,16 +51,13 @@
         </div>
     </form>
 
-    <p class="resumes-count">
-        Всего резюме:
-        @Model.Students.Count
-    </p>
+    <p class="resumes-count">Найдено резюме: @Model.Students.Count</p>
 
     @if (Model.Students.Count == 0)
     {
         <div class="resume-empty">
             <h2>Пока нет резюме</h2>
-            <p>Стань первым - заполни анкету</p>
+            <p>Создай первое резюме и расскажи о своих навыках.</p>
             <a asp-page="/CreateResume">Создать первое резюме</a>
         </div>
     }
@@ -61,32 +67,37 @@
             @foreach (var student in Model.Students)
             {
                 <article class="resume-card">
-                    <p class="resume-speciality">
-                        @student.Speciality
-                    </p>
+                    <p class="resume-speciality">@student.Speciality</p>
                     <h2>@student.Name</h2>
                     <p>@student.Course</p>
                     <div class="resume-details">
-                        <p>
-                            <strong>Email:</strong>
-                            @student.Email
-                        </p>
-                        <p>
-                            <strong>Телефон:</strong>
-                            @student.Phone
-                        </p>
+                        <p><strong>Email:</strong> @student.Email</p>
+                        <p><strong>Телефон:</strong> @student.Phone</p>
                         <p>
                             <strong>Технологии:</strong>
-                            @(student.Technologies.Length > 0 ?
-                            string.Join(", ", student.Technologies)
-                            : "Не указаны")
+                            @(student.Technologies.Length > 0 ? string.Join(", ", student.Technologies) : "Не указаны")
                         </p>
                     </div>
-                    <a class="resume-details-button" asp-page="/Resume"
-                    asp-route-id="@student.Id">Подробнее</a>
+                    <div class="resume-card-actions">
+                        <a class="resume-details-button" asp-page="/Resume" asp-route-id="@student.Id">Подробнее</a>
+                        @if (Model.CanManage(student))
+                        {
+                            <a class="resume-edit-button" asp-page="/EditResume" asp-route-id="@student.Id">Редактировать</a>
+                            <form method="post" asp-page="/Resumes" asp-page-handler="Delete" class="resume-delete-form"
+                                  onsubmit="return confirm('Удалить это резюме? Это действие нельзя отменить.');">
+                                <input type="hidden" name="id" value="@student.Id" />
+                                <input type="hidden" name="search" value="@Model.Search" />
+                                <input type="hidden" name="specialityFilter" value="@Model.SpecialityFilter" />
+                                <button type="submit" class="resume-delete-button">Удалить</button>
+                            </form>
+                        }
+                        else if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <span class="resume-owner-note">Изменение доступно автору</span>
+                        }
+                    </div>
                 </article>
             }
         </div>
     }
-
 </div>

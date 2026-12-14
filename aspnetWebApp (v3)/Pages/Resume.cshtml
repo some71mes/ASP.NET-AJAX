@@ -1,33 +1,33 @@
 @page
 @model ResumeModel
+@{
+    ViewData["Title"] = "Резюме — " + Model.Resume.Name;
+}
 
 <div class="resume-detail-page">
-    <a class="resume-back-link" asp-page="/Resumes">
-        Вернуться в каталог
-    </a>
+    <a class="resume-back-link" asp-page="/Resumes">← Вернуться в каталог</a>
+
+    @if (TempData["ResumeCreated"] is string createdMessage)
+    {
+        <div class="notice notice-success">@createdMessage</div>
+    }
+    @if (TempData["ResumeUpdated"] is string updatedMessage)
+    {
+        <div class="notice notice-success">@updatedMessage</div>
+    }
 
     <article class="resume-detail-card">
-        <p class="resume-speciality">
-            @Model.Resume.Speciality
-        </p>
+        <p class="resume-speciality">@Model.Resume.Speciality</p>
         <h1>@Model.Resume.Name</h1>
         <p class="resume-course">@Model.Resume.Course</p>
+
         <section class="resume-detail-section">
             <h2>Контактная информация</h2>
-            <p>
-                <strong>Email:</strong>
-                @Model.Resume.Email
-            </p>
-            <p>
-                <strong>Телефон:</strong>
-                @Model.Resume.Phone
-            </p>
-            <p>
-                <strong>Дата рождения:</strong>
-                @(string.IsNullOrWhiteSpace(Model.Resume.BirthDate)
-                ? "Не указана" : Model.Resume.BirthDate)
-            </p>
+            <p><strong>Email:</strong> @Model.Resume.Email</p>
+            <p><strong>Телефон:</strong> @Model.Resume.Phone</p>
+            <p><strong>Дата рождения:</strong> @(string.IsNullOrWhiteSpace(Model.Resume.BirthDate) ? "Не указана" : Model.Resume.BirthDate)</p>
         </section>
+
         <section class="resume-detail-section">
             <h2>Технологии и навыки</h2>
             @if (Model.Resume.Technologies.Length > 0)
@@ -35,9 +35,7 @@
                 <div class="resume-skills">
                     @foreach (var technology in Model.Resume.Technologies)
                     {
-                        <span class="resume-skill">
-                            @technology
-                        </span>
+                        <span class="resume-skill">@technology</span>
                     }
                 </div>
             }
@@ -46,10 +44,18 @@
                 <p>Навыки не указаны</p>
             }
         </section>
+
         <div class="resume-detail-actions">
-            <a class="home-button" asp-page="/EditResume" 
-            asp-route-id="@Model.Resume.Id">Редактировать резюме</a>
-            <a class="home-button" asp-page="/Resumes">Вернуться в каталог</a>
+            @if (Model.CanEdit)
+            {
+                <a class="home-button" asp-page="/EditResume" asp-route-id="@Model.Resume.Id">Редактировать резюме</a>
+                <form method="post" asp-page="/Resumes" asp-page-handler="Delete" class="resume-detail-delete-form"
+                      onsubmit="return confirm('Удалить это резюме? Это действие нельзя отменить.');">
+                    <input type="hidden" name="id" value="@Model.Resume.Id" />
+                    <button type="submit" class="resume-delete-button">Удалить резюме</button>
+                </form>
+            }
+            <a class="home-button home-button-secondary" asp-page="/Resumes">Вернуться в каталог</a>
         </div>
     </article>
 </div>

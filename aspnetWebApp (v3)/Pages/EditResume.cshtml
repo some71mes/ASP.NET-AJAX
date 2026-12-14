@@ -1,53 +1,75 @@
 @page "{id:int}"
 @model EditResumeModel
+@{
+    ViewData["Title"] = "Редактирование резюме";
+}
 
-<div class="resume-detail-page">
-    <a class="resume-back-link" asp-page="/Resume" asp-route-id="@Model.Resume.Id">
-        Назад к резюме</a>
+<div class="resume-form-page">
+    <a class="resume-back-link" asp-page="/Resume" asp-route-id="@Model.Id">← Назад к резюме</a>
+    <section class="resume-form-panel">
+        <p class="eyebrow">МОЁ РЕЗЮМЕ</p>
+        <h1>Редактирование резюме</h1>
+        <p class="resume-form-intro">Обнови данные и сохрани изменения. Резюме останется в каталоге.</p>
 
-        <div class="resume-detail-card">
-            <h1>Редактирование резюме</h1>
-            <p>Измени информацию и сохрани новые данные</p>
-
-            <form method="post" class="edit-resume-form">
-                <input type="hidden" asp-for="Resume.Id">
-                <div class="edit-field">
-                    <label asp-for="Resume.Name">Имя и фамилия</label>
-                    <input asp-for="Resume.Name" required>
+        <form method="post" class="resume-form">
+            <div asp-validation-summary="All" class="validation-summary"></div>
+            <div class="resume-form-grid">
+                <div class="field">
+                    <label asp-for="Input.Name">Имя и фамилия</label>
+                    <input asp-for="Input.Name" autocomplete="name" maxlength="120" />
+                    <span asp-validation-for="Input.Name" class="field-error"></span>
                 </div>
-                <div class="edit-field">
-                    <label asp-for="Resume.Phone">Телефон</label>
-                    <input asp-for="Resume.Phone" required>
+                <div class="field">
+                    <label asp-for="Input.Phone">Телефон</label>
+                    <input asp-for="Input.Phone" type="tel" autocomplete="tel" maxlength="30" />
+                    <span asp-validation-for="Input.Phone" class="field-error"></span>
                 </div>
-                <div class="edit-field">
-                    <label asp-for="Resume.Email">Email</label>
-                    <input asp-for="Resume.Email" required>
+                <div class="field">
+                    <label asp-for="Input.Email">Email</label>
+                    <input asp-for="Input.Email" type="email" autocomplete="email" maxlength="256" />
+                    <span asp-validation-for="Input.Email" class="field-error"></span>
                 </div>
-                <div class="edit-field">
-                    <label asp-for="Resume.Speciality">Специальность</label>
-                    <select asp-for="Resume.Speciality" required>
-                        <option value="">Выбери Специальность</option>
+                <div class="field">
+                    <label asp-for="Input.BirthDate">Дата рождения</label>
+                    <input asp-for="Input.BirthDate" type="date" />
+                    <span asp-validation-for="Input.BirthDate" class="field-error"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="Input.Speciality">Специальность</label>
+                    <select asp-for="Input.Speciality">
+                        <option value="">Выберите специальность</option>
                         <option value="Программирование">Программирование</option>
-                        <option value="Маркетинг">Маркетинг</option>
                         <option value="Дизайн">Дизайн</option>
+                        <option value="Маркетинг">Маркетинг</option>
                     </select>
+                    <span asp-validation-for="Input.Speciality" class="field-error"></span>
                 </div>
-                <div class="edit-field">
-                    <label asp-for="Resume.Course">Курс</label>
-                    <input asp-for="Resume.Course" required>
+                <div class="field">
+                    <label asp-for="Input.Course">Курс</label>
+                    <select asp-for="Input.Course">
+                        <option value="">Выберите курс</option>
+                        <option value="1 курс">1 курс</option>
+                        <option value="2 курс">2 курс</option>
+                        <option value="3 курс">3 курс</option>
+                        <option value="4 курс">4 курс</option>
+                    </select>
+                    <span asp-validation-for="Input.Course" class="field-error"></span>
                 </div>
-                <div class="edit-field">
-                    <label asp-for="Resume.BirthDate">Дата рождения</label>
-                    <input asp-for="Resume.BirthDate" required>
+                <div class="field field-full">
+                    <label asp-for="TechnologiesText">Технологии и навыки</label>
+                    <input asp-for="TechnologiesText" placeholder="HTML/CSS, JavaScript, C#, Python" maxlength="1000" />
+                    <small class="field-hint">Перечисляй навыки через запятую. Например: HTML/CSS, JavaScript, C#.</small>
                 </div>
-                <div class="edit-field">
-                    <label asp-for="TechnologiesText">Технологии через пробел</label>
-                    <input asp-for="TechnologiesText" />
-                    <small>Например: HTML CSS JavaScript C#</small>
-                </div>
+            </div>
 
+            <div class="resume-form-actions">
                 <button type="submit" class="home-button">Сохранить изменения</button>
-            </form>
+                <a class="home-button home-button-secondary" asp-page="/Resume" asp-route-id="@Model.Id">Отмена</a>
+            </div>
+        </form>
+    </section>
+</div>
 
-        </div>
-    </div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

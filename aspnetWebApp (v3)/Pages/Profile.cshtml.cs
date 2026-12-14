@@ -243,7 +243,12 @@ public class ProfileModel : PageModel
             return;
 
         CurrentUser = user;
-        ResumeCount = await _context.Students.CountAsync(x => x.UserId == user.Id);
+        var userResumes = await _context.Students
+            .AsNoTracking()
+            .Include(student => student.User)
+            .ToListAsync();
+        ResumeCount = userResumes.Count(student =>
+            ResumeOwnership.CanManage(student, user.Id, user.Email));
 
         if (string.IsNullOrWhiteSpace(Profile.DisplayName))
             Profile.DisplayName = string.IsNullOrWhiteSpace(user.DisplayName)

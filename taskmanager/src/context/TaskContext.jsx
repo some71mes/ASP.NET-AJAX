@@ -1,54 +1,43 @@
-import { createContext, useContext, useState, useEffect } from "react";
-const TaskContext = createContext();
+import { createContext, useContext, useEffect, useState } from "react"
+
+const TaskContext = createContext(null)
+
+function readTasks() {
+  try {
+    const saved = localStorage.getItem("tasks")
+    const parsed = saved ? JSON.parse(saved) : []
+    return Array.isArray(parsed) ? parsed : []
+  } catch {
+    return []
+  }
+}
+
 export function TaskProvider({ children }) {
-    const [tasks, setTasks] = useState(() => {
-        const saved = localStorage.getItem('tasks');
-        return saved ? JSON.parse(saved) : [];
-    });
+  const [tasks, setTasks] = useState(readTasks)
 
-    useEffect(() => {
-        localStorage.setItem('tasks', JSON.stringify(tasks));
-    }, [tasks]);
+  useEffect(() => {
+    localStorage.setItem("tasks", JSON.stringify(tasks))
+  }, [tasks])
 
-    function addTask(title, priority) {
-        const newTask = {
-            id: Date.now(),
-            title: title,
-            priority: priority,
-            completed: false
-        };
-        setTasks([...tasks, newTask]);
-    }
-    function deleteTask(id) {
-        setTasks(tasks.filter(task => task.id !== id));
-    }
-    function toggleTask(id) {
-        setTasks(tasks.map(task =>
-            task.id === id ? { ...task, completed: !task.completed }
-                : task
-        ));
-    }
-    function updateTask(id, newTitle) {
-        setTasks(tasks.map(task => task.id === id ?
-            { ...task, title: newTitle } : task
-        ));
-    }
+  function addTask(title, priority) {
+    const newTask = { id: Date.now(), title: title.trim(), priority, completed: false }
+    setTasks(current => [...current, newTask])
+  }
+  function deleteTask(id) {
+    setTasks(current => current.filter(task => task.id !== id))
+  }
+  function toggleTask(id) {
+    setTasks(current => current.map(task => task.id === id ? { ...task, completed: !task.completed } : task))
+  }
+  function updateTask(id, newTitle) {
+    setTasks(current => current.map(task => task.id === id ? { ...task, title: newTitle } : task))
+  }
 
-
-
-    return (
-        <TaskContext.Provider value={{
-            tasks,
-            addTask,
-            deleteTask,
-            toggleTask,
-            updateTask
-        }}>
-            {children}
-        </TaskContext.Provider>
-    );
+  return <TaskContext.Provider value={{ tasks, addTask, deleteTask, toggleTask, updateTask }}>{children}</TaskContext.Provider>
 }
 
 export function useTasks() {
-    return useContext(TaskContext);
+  const context = useContext(TaskContext)
+  if (!context) throw new Error("useTasks должен использоваться внутри TaskProvider")
+  return context
 }
