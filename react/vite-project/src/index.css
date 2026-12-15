@@ -83,3 +83,7 @@ a {
         display: block;
     }
 }
+
+/* Meta-inspired typography fallback */
+:root { font-family: "Optimistic Text", "Montserrat", Helvetica, Arial, "Noto Sans", sans-serif; }
+html { background: #f1f4f7; }

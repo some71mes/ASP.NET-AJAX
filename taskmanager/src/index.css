@@ -141,3 +141,50 @@ h1 { margin: 0; color: #f4f4f6; font-size: clamp(30px, 4vw, 38px); line-height: 
   .stats-grid { gap: 8px; }
   .stat-card { padding: 13px; }
 }
+
+/* Task metadata: categories, deadlines and recurring schedules */
+.task-form-expanded { display: block; }
+.task-form-main { display: flex; align-items: center; gap: 10px; }
+.task-options-grid { display: grid; grid-template-columns: minmax(130px, .8fr) minmax(210px, 1.2fr) minmax(260px, 1.5fr); gap: 18px; margin-top: 15px; padding-top: 14px; border-top: 1px solid var(--border); }
+.field-group { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
+.field-label { color: #858889; font-size: 10px; font-weight: 600; }
+.field-group select, .task-edit-panel select { width: 100%; min-height: 34px; padding: 0 9px; border: 1px solid var(--border); border-radius: 6px; background: var(--elevated); color: #d4d5d6; font-size: 11px; }
+.toggle-label { display: inline-flex; align-items: center; gap: 7px; color: #bfc1c2; font-size: 11px; cursor: pointer; }
+.toggle-label input { accent-color: #fff; }
+.deadline-option { justify-content: flex-start; }
+.date-fields { display: flex; flex-wrap: wrap; gap: 7px; width: 100%; }
+.date-fields input { min-width: 0; min-height: 33px; padding: 0 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--elevated); color: #d4d5d6; color-scheme: dark; font-size: 10px; }
+.date-fields input[type="date"] { flex: 1 1 125px; }
+.date-fields input[type="time"] { flex: 0 1 95px; }
+.weekday-picker { display: flex; flex-wrap: wrap; gap: 5px; }
+.weekday-chip { width: 29px; height: 28px; padding: 0; border: 1px solid var(--border); border-radius: 6px; background: var(--elevated); color: #858889; font-size: 9px; }
+.weekday-chip:hover { border-color: #555; color: #fff; }
+.weekday-chip.selected { border-color: #eee; background: #e9e9e9; color: #090a0b; }
+.field-hint { color: #656869; font-size: 9px; }
+.task-meta { flex-wrap: wrap; row-gap: 6px; }
+.category-tag, .deadline-tag, .repeat-tag { padding: 3px 7px; border-radius: 4px; font-size: 9px; }
+.category-personal { color: #c3a5ff; background: rgba(165,125,255,.11); }
+.category-work { color: #65c8ff; background: rgba(87,193,255,.11); }
+.category-study { color: #e8bd68; background: rgba(232,189,104,.11); }
+.deadline-tag { color: #aeb4b6; background: rgba(174,180,182,.09); }
+.deadline-tag.overdue { color: var(--red); background: rgba(255,97,97,.11); }
+.repeat-tag { color: #8eddb7; background: rgba(89,212,153,.09); }
+.task-edit-panel { width: 100%; }
+.task-edit-panel .edit-form { display: grid; grid-template-columns: minmax(150px, 1fr) 120px 120px; align-items: center; }
+.task-edit-panel .edit-form > input { grid-column: 1 / -1; }
+.task-edit-panel .date-fields { grid-column: 1 / -1; }
+.edit-repeat { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+.edit-actions { grid-column: 1 / -1; display: flex; gap: 7px; }
+@media (max-width: 700px) {
+  .task-form-main { align-items: stretch; flex-wrap: wrap; }
+  .task-form-main .task-input-wrap { flex-basis: 100%; }
+  .task-form-main select { flex: 1; max-width: none; }
+  .task-options-grid { grid-template-columns: 1fr; gap: 13px; }
+  .task-edit-panel .edit-form { grid-template-columns: 1fr 1fr; }
+  .task-edit-panel .edit-form > input { grid-column: 1 / -1; }
+}
+@media (max-width: 420px) {
+  .task-meta { gap: 6px; }
+  .task-edit-panel .edit-form { grid-template-columns: 1fr; }
+  .task-edit-panel .edit-form > * { grid-column: 1 / -1; }
+}

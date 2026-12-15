@@ -18,6 +18,7 @@ function Home() {
                             author={post.author}
                             title={post.title}
                             text={post.text}
+                            image={post.image}
                             createdAt={post.createdAt}
                             comments={post.comments} />
                     ))
